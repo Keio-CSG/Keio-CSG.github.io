@@ -401,6 +401,7 @@ export const publications: Publication[] = [
     authors: "K. Ikeda*, R. Hara*, R. Nagata, O. Sako, Z. Ding, T. Kado, I. Fujioka, T. Beppu, M. Isogawa, K. Yoshioka",
     title: "Ghost-FWL: A Large-Scale Full-Waveform LiDAR Dataset for Ghost Detection and Removal",
     venue: "CVPR (Main)", year: 2026, type: "conference", category: "sensing", accRate: "25%",
+    award: "SSII Outstanding Paper Award",
     note: "* co-first authors · Collaboration with Isogawa Group and Sony",
     links: [
       { label: "Paper", href: "https://openaccess.thecvf.com/content/CVPR2026/papers/Ikeda_Ghost-FWL_A_Large-Scale_Full-Waveform_LiDAR_Dataset_for_Ghost_Detection_and_CVPR_2026_paper.pdf" },
@@ -604,10 +605,13 @@ export const jsscPaperCount = publications.filter(
 ).length;
 
 export const awards: Award[] = [
+  { date: "2026/11", title: "Outstanding Paper Award", paper: "Ghost-FWL: A Large-Scale Full-Waveform LiDAR Dataset and Framework for Ghost Detection and Removal", venue: "SSII 2026" },
   { date: "2026/9", title: "dlab-VDEC Design Award, Excellence Prize", venue: "dlab Design Forum" },
-  { date: "2026/9", title: "MIRU Outstanding Student Award", paper: "Neural Reconstruction of LiDAR Point Clouds under Jamming Attacks via Full-Waveform Representation and Simultaneous Laser Sensing", venue: "MIRU 2026" },
+  { date: "2026/8", title: "MIRU Outstanding Student Award", paper: "Neural Reconstruction of LiDAR Point Clouds under Jamming Attacks via Full-Waveform Representation and Simultaneous Laser Sensing", venue: "MIRU 2026" },
   { date: "2026/8", title: "Best Demo Award", paper: "Demo: Controlling Depth Estimation in Stereo Cameras with Projected Patterns", venue: "VehicleSec 2026" },
   { date: "2026/3", title: "Excellent Student Author Award", paper: "BitROM: Weight-Reload-Free CiROM Architecture Towards Billion-Parameter 1.58-bit LLM Inference", venue: "IEICE VLD / ASP-DAC" },
+  { date: "2026/3", title: "JSAE Graduate School Research Encouragement Award", paper: "Research on LiDAR-based Optical V2I Communication Systems for Next-Generation Vehicles", venue: "Society of Automotive Engineers of Japan" },
+  { date: "2026/3", title: "IEEJ Tokyo Section Electrical Science Encouragement Award", venue: "IEE Japan, Tokyo Section" },
   { date: "2025/10", title: "Best Poster Award", paper: "A High-Speed 8-Bit Single-Channel SAR ADC with Tailored Bit Intervals and Split Capacitors", venue: "IEEE ICCE-Asia 2025" },
   { date: "2025/8", title: "Excellent Reviewer Award", venue: "Symposium on Vehicle Security and Privacy 2025" },
   { date: "2025/6", title: "Best Paper Award", paper: "LiSA: Leveraging Link Recommender to Attack Graph Neural Networks via Subgraph Injection", venue: "PAKDD 2025" },
