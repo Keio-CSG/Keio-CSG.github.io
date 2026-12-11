@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import PageHero from "../../components/PageHero.astro";
 import Icon from "../../components/Icon.astro";
+import PublicationTimeline from "../../components/PublicationTimeline.astro";
 import {
   publications,
   awards,
@@ -71,6 +72,8 @@ const description = ja
       ? `集積回路のトップ会議ISSCCに${issccPaperCount}報、トップ論文誌JSSCに${jsscPaperCount}報を含む計80報以上を発表。セキュリティ、AI、ロボティクス、医療画像解析のトップ会議でも成果を発表しています。特許も30件以上出願・登録しています。`
       : `Over 80 papers, including ${issccPaperCount} at ISSCC and ${jsscPaperCount} in JSSC — the top conference and journal in integrated circuits. We also publish at top venues in security, AI, robotics, and medical image analysis, and hold over 30 patents.`}
   />
+
+  <PublicationTimeline locale={locale} />
 
   <!-- Kind picks the sections shown; category and year then refine the papers. -->
   <section class="sticky top-16 z-40 border-b border-navy-900/8 bg-paper-100/90 backdrop-blur-xl">
