@@ -1,0 +1,291 @@
+---
+/**
+ * Year-by-year overview of papers and PI grants, shown above the paper list.
+ * Inspired by SRACC (Yuki Matsuda, CC BY-NC 4.0).
+ *
+ * Bars: one per paper, journals stacked below conferences. The shade says
+ * Yoshioka's role: first author, corresponding author (last author, or second
+ * to last when a co-supervising PI closes the list), or other.
+ */
+import { publications, grants, type Publication } from "../data/publications";
+import type { Locale } from "../i18n/strings";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const ja = locale === "ja";
+
+const Y0 = 2021;
+const currentYear = new Date().getFullYear();
+const lastPubYear = Math.max(...publications.map((p) => p.year));
+const Y1 = Math.max(lastPubYear, currentYear);
+const years = Array.from({ length: Y1 - Y0 + 1 }, (_, i) => Y0 + i);
+const N = years.length;
+
+const isMe = (s: string) => /K\. Yoshioka|吉岡\s?健太郎/.test(s);
+/** Partner PIs who sign last on joint papers where Yoshioka is corresponding author. */
+const coLast = /^(Q\. Chen|H\. Ishikuro)$/;
+type Role = "first" | "last" | "other";
+const roleOf = (p: Publication): Role => {
+  const a = p.authors.split(",").map((s) => s.trim());
+  const n = a.length;
+  if (isMe(a[0])) return "first";
+  if (isMe(a[n - 1]) || (n > 2 && isMe(a[n - 2]) && coLast.test(a[n - 1]))) return "last";
+  return "other";
+};
+
+const isPaper = (p: Publication) =>
+  p.year >= Y0 && (p.type === "journal" || p.type === "conference") && !/arxiv|preprint/i.test(p.venue);
+const rank = { first: 0, last: 1, other: 2 };
+const columns = years.map((y) =>
+  publications
+    .filter((p) => isPaper(p) && p.year === y)
+    .map((p) => ({ p, role: roleOf(p) }))
+    .sort((a, b) => (a.p.type === "journal" ? 0 : 10) + rank[a.role] - ((b.p.type === "journal" ? 0 : 10) + rank[b.role])),
+);
+
+// Grants: only those Yoshioka leads, packed into as few lanes as fit.
+const grantNames: Record<string, { ja: string; en: string }> = {
+  "科研費 研究スタート支援": { ja: "スタート支援", en: "KAKENHI Start-up" },
+  "JST さきがけ ICT基盤強化領域": { ja: "さきがけ", en: "PRESTO" },
+  "科研費 基盤研究B": { ja: "基盤B", en: "KAKENHI (B)" },
+  "JST 次世代エッジAI半導体研究開発事業": { ja: "次世代エッジAI", en: "Edge AI Semiconductor" },
+};
+const toYear = (s: string) => {
+  const [y, m] = s.trim().split(".").map(Number);
+  return y + ((m || 1) - 1) / 12;
+};
+const led = grants
+  .filter((g) => g.role.en === "Principal Investigator" || g.role.en === "Group Leader")
+  .map((g) => {
+    const [s, e] = g.period.split(/[–-]/);
+    const name = grantNames[g.program.ja] ?? g.program;
+    return {
+      start: toYear(s),
+      end: toYear(e) + 1 / 12,
+      label: ja ? name.ja : name.en,
+      tip: `${ja ? g.program.ja : g.program.en} · ${ja ? g.role.ja : g.role.en}\n${ja ? g.title.ja : g.title.en}\n${g.period}`,
+      lane: 0,
+    };
+  })
+  .sort((a, b) => a.start - b.start);
+const laneEnds: number[] = [];
+for (const g of led) {
+  let l = laneEnds.findIndex((e) => e + 0.15 <= g.start);
+  if (l < 0) l = laneEnds.length;
+  laneEnds[l] = g.end;
+  g.lane = l;
+}
+const pct = (t: number) => ((Math.max(Y0, Math.min(t, Y1 + 1)) - Y0) / N) * 100;
+
+const roleLabel = {
+  first: { ja: "筆頭", en: "First author" },
+  last: { ja: "責任著者", en: "Corresponding" },
+  other: { ja: "その他", en: "Other" },
+};
+const barTip = (p: Publication) => `${p.title}\n${p.authors}\n${p.venue} (${p.year})${p.award ? `\n★ ${p.award}` : ""}`;
+---
+
+<section class="mx-auto max-w-6xl px-5 pt-12 pb-8 md:pt-16">
+  <div class="paper-card pt-card rounded-2xl bg-paper-50 p-5 md:p-8" style={`--n:${N}`}>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-bold text-navy-700">
+      <span class="pt-lg"><i style="background:var(--pt-j)"></i>{ja ? "論文誌" : "Journal"}</span>
+      <span class="pt-lg"><i style="background:var(--pt-c)"></i>{ja ? "国際会議" : "Conference"}</span>
+      <span class="hidden h-4 w-px bg-navy-900/12 sm:block"></span>
+      <span class="pt-lg"><i style="background:#3f4652"></i>{ja ? roleLabel.first.ja : roleLabel.first.en}</span>
+      <span class="pt-lg"><i style="background:#8a929e"></i>{ja ? roleLabel.last.ja : roleLabel.last.en}</span>
+      <span class="pt-lg"><i style="background:#cfd3da"></i>{ja ? roleLabel.other.ja : roleLabel.other.en}</span>
+      <span class="pt-lg"><b class="pt-star">★</b>{ja ? "受賞" : "Award"}</span>
+      <span class="ml-auto text-xs font-medium text-navy-500">
+        {ja ? `${Y1}年は採択済み · 研究費は代表のみ` : `${Y1} = accepted · grants led by Yoshioka`}
+      </span>
+    </div>
+
+    <div class="pt-grid mt-6">
+      <div></div>
+      <div class="pt-cols pt-years">
+        {years.map((y) => <div class:list={[y > currentYear && "pt-future"]}>{y}</div>)}
+      </div>
+
+      <div class="pt-row">{ja ? "論文" : "Papers"}</div>
+      <div class="pt-cols pt-pubs">
+        {years.slice(1).map((_, i) => <span class="pt-line" style={`left:${((i + 1) / N) * 100}%`}></span>)}
+        {columns.map((col) => (
+          <div class="pt-col">
+            {col.map(({ p, role }, i) => (
+              <div
+                class:list={["pt-bar", i > 0 && p.type === "conference" && col[i - 1].p.type === "journal" && "pt-gap"]}
+                style={`background:var(--pt-${p.type === "journal" ? "j" : "c"}-${role})`}
+                title={barTip(p)}
+              >
+                {p.award && <b class="pt-star pt-on">★</b>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div class="pt-row mt-8">{ja ? "研究費" : "Grants"}</div>
+      <div class="pt-lanes mt-8" style={`height:${laneEnds.length * 44 + 4}px`}>
+        {years.slice(1).map((_, i) => <span class="pt-line" style={`left:${((i + 1) / N) * 100}%`}></span>)}
+        {led.map((g) => {
+          const open = g.end > Y1 + 1;
+          return (
+            <div
+              class:list={["pt-seg", open && "pt-open"]}
+              style={`left:calc(${pct(g.start)}% + 4px);width:calc(${pct(g.end) - pct(g.start)}% - ${open ? 14 : 8}px);top:${(g.lane + 1) * 44 - 4}px`}
+              title={g.tip}
+            >
+              <span>{g.label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pt-card {
+    --pt-j-first: #5e3d78;
+    --pt-j-last: #9a72b8;
+    --pt-j-other: #d2c2df;
+    --pt-c-first: #24438f;
+    --pt-c-last: #5f86d6;
+    --pt-c-other: #bccbea;
+    --pt-j: var(--pt-j-first);
+    --pt-c: var(--pt-c-first);
+  }
+  .pt-lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pt-lg i {
+    display: inline-block;
+    width: 24px;
+    height: 10px;
+    border-radius: 6px;
+  }
+  .pt-star {
+    color: #e0b13a;
+    font-weight: 400;
+  }
+  .pt-grid {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .pt-row {
+    font-weight: 700;
+    color: var(--color-navy-900);
+  }
+  .pt-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .pt-years div {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-navy-500);
+    padding-bottom: 10px;
+  }
+  .pt-years .pt-future {
+    opacity: 0.55;
+  }
+  .pt-pubs {
+    position: relative;
+    align-items: end;
+  }
+  .pt-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(33, 58, 73, 0.08);
+  }
+  .pt-col {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    padding: 0 6px;
+  }
+  .pt-bar {
+    position: relative;
+    height: 10px;
+    border-radius: 6px;
+    cursor: default;
+    transition: transform 0.15s;
+  }
+  .pt-bar:hover {
+    transform: scaleX(1.04);
+  }
+  .pt-gap {
+    margin-bottom: 7px;
+  }
+  .pt-on {
+    position: absolute;
+    left: -4px;
+    top: 50%;
+    transform: translateY(-55%);
+    font-size: 12px;
+    line-height: 1;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+  }
+  .pt-lanes {
+    position: relative;
+  }
+  .pt-seg {
+    position: absolute;
+    height: 4px;
+    border-radius: 3px;
+    background: var(--color-navy-600);
+    color: var(--color-navy-600);
+  }
+  .pt-seg span {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-navy-700);
+  }
+  .pt-open::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: -4px;
+    border-left: 8px solid currentColor;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+  }
+  @media (min-width: 768px) {
+    .pt-grid {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+    .pt-years div {
+      font-size: 15px;
+    }
+    .pt-bar {
+      height: 12px;
+    }
+    .pt-seg span {
+      font-size: 15px;
+    }
+  }
+  @media (max-width: 520px) {
+    .pt-col {
+      padding: 0 2px;
+    }
+    .pt-years div {
+      font-size: 11px;
+    }
+    .pt-seg span {
+      font-size: 11px;
+    }
+  }
+</style>
