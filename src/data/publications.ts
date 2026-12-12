@@ -640,6 +640,15 @@ const roles = {
 export const grants: Grant[] = [
   {
     title: {
+      ja: "LiDAR波形AIが拓く次世代堅牢センシング基盤",
+      en: "LiDAR waveform AI for next-generation robust sensing",
+    },
+    period: "2027.4–2032.3",
+    program: { ja: "JST BOOST 次世代AI人材育成プログラム", en: "JST BOOST Next-Generation AI Program" },
+    role: roles.pi,
+  },
+  {
+    title: {
       ja: "四位一体レーザーによる面的能動空間の創出",
       en: "Creating actively sensed spaces with a four-in-one laser",
     },
