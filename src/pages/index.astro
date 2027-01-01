@@ -21,6 +21,7 @@ const abs = (p: string) => new URL(p, Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-site-verification" content={site.googleSiteVerification} />
     <script is:inline define:vars={{ targets }}>
       var locale;
       try { locale = localStorage.getItem("csg-locale"); } catch (e) {}

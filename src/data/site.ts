@@ -14,6 +14,8 @@ export const site = {
   email: "kyoshioka47@keio.jp",
   /** GA4 measurement ID. Only loaded in production builds, so local work isn't counted. */
   analyticsId: "G-PH39LDXF6T",
+  /** Google Search Console ownership check; must stay on every page, the root included. */
+  googleSiteVerification: "u4QcZXP2ou3Zbvx9k-x-VaAfrZ1Yg4IrpSsFk8JCKA0",
   address: {
     postal: "〒223-8522",
     ja: "神奈川県横浜市港北区日吉３丁目１４−１　矢上キャンパス23棟",
